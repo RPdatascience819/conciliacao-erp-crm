@@ -56,12 +56,18 @@ def test_exit_2_on_file_error_without_traceback_and_without_output(
     assert not (tmp_path / "out").exists()
 
 
-def test_exit_2_when_out_is_an_existing_file(write_csv: WriteCsv, tmp_path: Path) -> None:
+def test_exit_2_when_out_is_an_existing_file(
+    write_csv: WriteCsv, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     erp = write_csv("erp.csv", HEADER)
     crm = write_csv("crm.csv", HEADER)
     blocker = tmp_path / "out"
     blocker.write_text("sou um arquivo", encoding="utf-8")
     assert main(args(erp, crm, blocker)) == 2
+    lines = capsys.readouterr().err.splitlines()
+    assert len(lines) == 1
+    assert lines[0].startswith("erro: ")
+    assert str(blocker) in lines[0]
 
 
 def test_exit_2_on_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
